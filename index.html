@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فروشگاه ورزشی</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+  font-family:sans-serif;
+  margin:0;
+  padding:0;
+  background:linear-gradient(-45deg,#667eea,#764ba2,#6a11cb,#2575fc);
+  background-size:400% 400%;
+  animation:gradientBG 10s ease infinite;
+}
+@keyframes gradientBG{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+h1{text-align:center;margin-top:80px;color:#fff;}
+
+.container{
+  max-width:1200px;
+  margin:40px auto;
+  padding:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);
+  border-radius:20px;
+  padding:20px;
+  text-align:center;
+  transition:0.3s;
+}
+.card:hover{transform:scale(1.05);}
+.card img{width:140px;height:140px;object-fit:contain;margin-bottom:15px;}
+.price{font-weight:bold;margin-bottom:10px;color:#fff;}
+.buy-btn{
+  padding:10px 15px;
+  border:none;
+  border-radius:10px;
+  background:#fff;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* سبد خرید جمع و جور پایین صفحه */
+#cart{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#fff;
+  border-radius:15px;
+  box-shadow:0 4px 8px rgba(0,0,0,0.3);
+  width:200px;
+  z-index:999;
+  cursor:pointer;
+  text-align:center;
+}
+
+#cartSummary{
+  font-weight:bold;
+  padding:10px;
+}
+
+#cartDetails{
+  display:none;
+  margin-top:10px;
+  text-align:right;
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0;
+}
+
+.cart-buttons button{
+  margin:0 3px;
+  border:none;
+  padding:3px 7px;
+  cursor:pointer;
+}
+
+.pay-btn{
+  margin-top:10px;
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#00c853;
+  color:#fff;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.fly-img{
+  position:fixed;
+  width:50px;
+  height:50px;
+  object-fit:contain;
+  pointer-events:none;
+  z-index:1000;
+  transition:all 0.8s cubic-bezier(0.65,-0.25,0.35,1.25);
+}
+
+/* دکمه تلگرام بالا صفحه */
+#tgSupport{
+  position:fixed;
+  top:20px;
+  right:20px;
+  background:#26A5E4;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:50px;
+  font-weight:bold;
+  text-decoration:none;
+  box-shadow:0 4px 8px rgba(0,0,0,0.3);
+  z-index:9999;
+  transition:0.3s;
+}
+#tgSupport:hover{
+  background:#0d8bd6;
+  transform:scale(1.05);
+}
+
+/* مودال پرداخت */
+.modal{
+  display:none;
+  position:fixed;
+  z-index:10000;
+  left:0;top:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(5px);
+  justify-content:center;
+  align-items:center;
+}
+.modal-content{
+  background:#fff;
+  padding:25px;
+  border-radius:15px;
+  width:300px;
+  text-align:center;
+  animation:pop 0.3s ease;
+}
+@keyframes pop{
+  from{transform:scale(0.7);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+.close{float:left;cursor:pointer;color:red;}
+.modal input{
+  margin:5px 0;
+  padding:7px;
+  width:90%;
+}
+</style>
+</head>
+<body>
+
+<a href="https://t.me/Noxen_Shop" target="_blank" id="tgSupport">💬 پشتیبانی تلگرام</a>
+
+<h1>فروشگاه ورزشی</h1>
+
+<div class="container">
+  <div class="card">
+    <img src="football.webp">
+    <h3>توپ فوتبال</h3>
+    <p class="price">1,000,000 تومان</p>
+    <button class="buy-btn" onclick="addToCart('توپ فوتبال',1000000,this)">خرید</button>
+  </div>
+
+  <div class="card">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Volleyball_1.jpg">
+    <h3>توپ والیبال</h3>
+    <p class="price">1,500,000 تومان</p>
+    <button class="buy-btn" onclick="addToCart('توپ والیبال',1500000,this)">خرید</button>
+  </div>
+
+  <div class="card">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/32/Table-tennis-ball.jpg">
+    <h3>توپ پینگ‌پنگ</h3>
+    <p class="price">300,000 تومان</p>
+    <button class="buy-btn" onclick="addToCart('توپ پینگ‌پنگ',300000,this)">خرید</button>
+  </div>
+
+  <div class="card">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/61/Hand_grip_strengthener_exercise.jpg">
+    <h3>گریپستر</h3>
+    <p class="price">499,000 تومان</p>
+    <button class="buy-btn" onclick="addToCart('گریپستر',499000,this)">خرید</button>
+  </div>
+</div>
+
+<!-- سبد خرید جمع و جور پایین صفحه -->
+<div id="cart">
+  <div id="cartSummary" onclick="toggleCart()">🛒 سبد خرید (0)</div>
+  <div id="cartDetails">
+    <div id="cartItems">سبد خرید خالی است</div>
+    <p id="total">جمع کل: 0 تومان</p>
+    <button class="pay-btn" onclick="openPayment()">پرداخت</button>
+  </div>
+</div>
+
+<!-- مودال پرداخت -->
+<div id="paymentModal" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closePayment()">✖</span>
+<h3>پرداخت امن</h3>
+<form onsubmit="simulatePayment(event)">
+<input type="text" placeholder="شماره کارت" required>
+<input type="text" placeholder="نام صاحب کارت" required>
+<input type="text" placeholder="تاریخ انقضا" required>
+<input type="text" placeholder="CVV" required>
+<button type="submit" class="pay-btn">تأیید پرداخت</button>
+</form>
+</div>
+</div>
+
+<script>
+let cart={};
+
+function addToCart(name,price,btn){
+  const img=btn.parentElement.querySelector("img");
+  const fly=img.cloneNode(true);
+  fly.classList.add("fly-img");
+  document.body.appendChild(fly);
+  const rect=img.getBoundingClientRect();
+  fly.style.left=rect.left+'px';
+  fly.style.top=rect.top+'px';
+  const cartRect=document.getElementById("cart").getBoundingClientRect();
+  setTimeout(()=>{
+    fly.style.left=(cartRect.left+cartRect.width/2-25)+'px';
+    fly.style.top=(cartRect.top-20)+'px';
+    fly.style.width='30px';
+    fly.style.height='30px';
+  },10);
+  setTimeout(()=>fly.remove(),800);
+  if(cart[name]) cart[name].count++;
+  else cart[name]={price:price,count:1};
+  updateCart();
+}
+
+function increase(name){cart[name].count++;updateCart();}
+function decrease(name){
+  cart[name].count--;
+  if(cart[name].count<=0) delete cart[name];
+  updateCart();
+}
+
+function toggleCart(){
+  const details=document.getElementById("cartDetails");
+  details.style.display = details.style.display==="none"?"block":"none";
+}
+
+function updateCart(){
+  let div=document.getElementById("cartItems");
+  let summary=document.getElementById("cartSummary");
+  div.innerHTML="";
+  let total=0;
+  for(let item in cart){
+    total+=cart[item].price*cart[item].count;
+    div.innerHTML+=`
+    <div class="cart-item">
+      <span>${item} x${cart[item].count}</span>
+      <div class="cart-buttons">
+        <button onclick="increase('${item}')">+</button>
+        <button onclick="decrease('${item}')">-</button>
+      </div>
+    </div>`;
+  }
+  summary.innerText="🛒 سبد خرید ("+Object.keys(cart).length+")";
+  document.getElementById("total").innerText="جمع کل: "+total.toLocaleString()+" تومان";
+  if(Object.keys(cart).length===0){
+    div.innerHTML="سبد خرید خالی است";
+    summary.innerText="🛒 سبد خرید (0)";
+  }
+}
+
+function openPayment(){
+  if(Object.keys(cart).length===0){alert("سبد خرید خالی است!");return;}
+  document.getElementById("paymentModal").style.display="flex";
+}
+function closePayment(){
+  document.getElementById("paymentModal").style.display="none";
+}
+
+function simulatePayment(e){
+  e.preventDefault();
+  let total=0;
+  let lines=[];
+  for(let item in cart){
+    total+=cart[item].price*cart[item].count;
+    lines.push(`${item} x${cart[item].count} : ${(cart[item].price*cart[item].count).toLocaleString()} تومان`);
+  }
+  const date=new Date();
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.setFontSize(18);
+  doc.text("فروشگاه ورزشی",105,20,null,null,"center");
+  doc.setFontSize(12);
+  doc.text(date.toLocaleString(),105,30,null,null,"center");
+  doc.line(20,35,190,35);
+  let y=45;
+  lines.forEach(l=>{doc.text(l,20,y);y+=8;});
+  doc.setFontSize(14);
+  doc.text("جمع کل: "+total.toLocaleString()+" تومان",20,y+10);
+  doc.text("پرداخت موفق ✅",105,y+25,null,null,"center");
+  doc.save("Receipt.pdf");
+
+  alert("پرداخت موفق! رسید دانلود شد ✅");
+  cart={};
+  updateCart();
+  closePayment();
+}
+</script>
+
+</body>
+</html>
